@@ -1,0 +1,127 @@
+table Orders
+	lineageTag: 54057b78-f6d2-56ae-a05c-b749388b5c18
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: b0c5d2ee-dd02-5096-8be0-cb8e1e5441da
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 1d64bd8a-0fd4-5692-8044-308b9d6d7f1e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 27092eee-cfce-5c8b-a48b-5b2a078b1cf8
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Order status'
+		dataType: string
+		lineageTag: 4107bf00-986c-5084-a7cb-4240f0092e0c
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = User
+
+	column is_valid_sale
+		dataType: boolean
+		isHidden
+		lineageTag: b76fd4b1-64dd-5510-837d-7eb9eb57d380
+		summarizeBy: none
+		sourceColumn: is_valid_sale
+
+		annotation SummarizationSetBy = User
+
+	column is_delivered
+		dataType: boolean
+		isHidden
+		lineageTag: 344af8b0-f71a-543f-b512-7600d30cd9a1
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+		annotation SummarizationSetBy = User
+
+	column delivery_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 418a6b80-d95c-5cae-b391-4ff533778d72
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	column is_late
+		dataType: boolean
+		isHidden
+		lineageTag: f6b5617b-7199-5ac1-ae28-0d34efb22db9
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	column 'Delay group'
+		dataType: string
+		lineageTag: 4533b527-c677-5748-9aa3-1b6ec0b247b5
+		summarizeBy: none
+		sourceColumn: delay_group
+		sortByColumn: 'Delay group order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Delay group order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 806e1cef-cb6f-58f1-a5ee-3d717b07c25e
+		summarizeBy: none
+		sourceColumn: delay_group_order
+
+		annotation SummarizationSetBy = User
+
+	column review_score
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bd9ad2de-3cab-5030-9239-97deda041331
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	column 'Payment type'
+		dataType: string
+		lineageTag: 7a1b4a8e-3296-56f1-9c17-9736dad0ffa1
+		summarizeBy: none
+		sourceColumn: main_payment_type
+
+		annotation SummarizationSetBy = User
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "fact_orders"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"order_id", "customer_id", "purchase_date", "order_status", "is_valid_sale", "is_delivered", "delivery_days", "is_late", "delay_group", "delay_group_order", "review_score", "main_payment_type"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+

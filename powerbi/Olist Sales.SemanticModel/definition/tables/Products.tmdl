@@ -1,0 +1,33 @@
+table Products
+	lineageTag: 0acc4694-5f5c-5b4e-af52-317c84912976
+
+	column product_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: e62728d0-ab58-5b44-8f1d-f7cac1af8842
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 02df0563-689a-5c10-a6ad-3d03edc0f9c9
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = User
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "dim_product"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"product_id", "category_name"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+

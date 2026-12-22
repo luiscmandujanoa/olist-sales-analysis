@@ -1,0 +1,90 @@
+table 'Order items'
+	lineageTag: 85305f87-e841-5435-aa30-ca273929075b
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 2871ab22-0b53-5e87-98a0-8e40b89dfed5
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 9cb3f67d-7e6b-51ef-8c6a-7ea84faecebb
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: e6eeca66-98ef-5967-acf0-782f636a94a1
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column seller_id
+		dataType: string
+		isHidden
+		lineageTag: 4872b4ff-34b4-5931-815f-9f09e5249925
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: a11f59c4-abc4-5028-9f9e-a57f72122329
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_valid_sale
+		dataType: boolean
+		isHidden
+		lineageTag: cd8db3fa-6d58-5ae2-a384-a9e17d7fd177
+		summarizeBy: none
+		sourceColumn: is_valid_sale
+
+		annotation SummarizationSetBy = User
+
+	column price
+		dataType: decimal
+		isHidden
+		lineageTag: 3b20caf2-486a-59dc-a882-83f501f8a358
+		summarizeBy: none
+		sourceColumn: price
+
+		annotation SummarizationSetBy = User
+
+	column freight_value
+		dataType: decimal
+		isHidden
+		lineageTag: 7fad1f86-9aa6-58b3-bf84-3ad2f44c641d
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	partition 'Order items' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "fact_order_items"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"order_id", "customer_id", "product_id", "seller_id", "purchase_date", "is_valid_sale", "price", "freight_value"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+

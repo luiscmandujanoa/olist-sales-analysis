@@ -1,0 +1,88 @@
+table 'Key measures'
+	lineageTag: 4a369416-5587-5e23-b5c9-6feb026a1c76
+
+	/// Sum of item prices, without freight. Canceled and unavailable orders are not included. BRL.
+	measure 'Revenue' = CALCULATE ( SUM ( 'Order items'[price] ), 'Order items'[is_valid_sale] = TRUE () )
+		formatString: #,0
+		lineageTag: 30f3e059-6261-5ae9-8fb3-c566d210264c
+
+	/// Valid orders with at least one item.
+	measure 'Orders count' = CALCULATE ( DISTINCTCOUNT ( 'Order items'[order_id] ), 'Order items'[is_valid_sale] = TRUE () )
+		formatString: #,0
+		lineageTag: ad5e239b-609b-59de-8eb7-2d2bf1466ec7
+
+	/// Revenue divided by orders. BRL.
+	measure 'Average order value' = DIVIDE ( [Revenue], [Orders count] )
+		formatString: #,0.00
+		lineageTag: a9c63a28-e045-5777-b760-afb4a0204ac8
+
+	/// Different people who placed a valid order.
+	measure 'Customers count' = CALCULATE ( COUNTROWS ( SUMMARIZE ( 'Order items', Customers[customer_unique_id] ) ), 'Order items'[is_valid_sale] = TRUE () )
+		formatString: #,0
+		lineageTag: 56c17e52-c92a-56b3-86fc-82c40d85c66c
+
+	/// Compares the same eight months, because the data ends in August 2018. It does not react to date filters.
+	measure 'Growth Jan-Aug 2018 vs 2017' =
+			VAR Current2018 =
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2018, 'Date'[Month number] <= 8 )
+			VAR Previous2017 =
+			    CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = 2017, 'Date'[Month number] <= 8 )
+			RETURN
+			    DIVIDE ( Current2018 - Previous2017, Previous2017 )
+		formatString: 0.0%
+		lineageTag: 7270753b-02ff-57f6-8e59-c7a671f06ec8
+
+	/// Valid orders with a delivery date.
+	measure 'Delivered orders' = CALCULATE ( COUNTROWS ( Orders ), Orders[is_valid_sale] = TRUE (), Orders[is_delivered] = TRUE () )
+		formatString: #,0
+		lineageTag: 8464f11e-77ab-5d30-ba63-12e74478ec03
+
+	/// Delivered after the estimated date.
+	measure 'Late orders' = CALCULATE ( [Delivered orders], Orders[is_late] = TRUE () )
+		formatString: #,0
+		lineageTag: 84ec1366-cfae-53e7-ad31-7e3bd9fc087b
+
+	/// Late orders divided by delivered orders.
+	measure 'Late orders %' = DIVIDE ( [Late orders] + 0, [Delivered orders] )
+		formatString: 0.0%
+		lineageTag: ad81e74d-a4d8-5318-bf31-ff0a0d7b70a4
+
+	/// Days from purchase to delivery.
+	measure 'Average delivery days' = CALCULATE ( AVERAGE ( Orders[delivery_days] ), Orders[is_valid_sale] = TRUE () )
+		formatString: 0.0
+		lineageTag: 54bbeaa8-9dbd-5a9d-ba23-0a879480a550
+
+	/// From 1 to 5. The last review of each order is used.
+	measure 'Average review score' = CALCULATE ( AVERAGE ( Orders[review_score] ), Orders[is_valid_sale] = TRUE () )
+		formatString: 0.00
+		lineageTag: d21dcd74-821c-59b6-8b47-510de676fcbc
+
+	/// Used in the chart by delay group, so orders that were not delivered stay out.
+	measure 'Average score of delivered orders' = CALCULATE ( [Average review score], Orders[is_delivered] = TRUE () )
+		formatString: 0.0
+		lineageTag: cf7d2fcb-e1c4-5447-ba27-a932fb54eedd
+
+	/// Share of reviewed orders with the lowest score.
+	measure '1-star reviews %' =
+			VAR Reviewed =
+			    CALCULATE ( COUNT ( Orders[review_score] ), Orders[is_valid_sale] = TRUE () )
+			VAR OneStar =
+			    CALCULATE ( COUNT ( Orders[review_score] ), Orders[is_valid_sale] = TRUE (), Orders[review_score] = 1 )
+			RETURN
+			    DIVIDE ( OneStar, Reviewed )
+		formatString: 0.0%
+		lineageTag: 57a826e2-4572-517c-9914-5963d83ef74c
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 47c86dd0-b36a-5f4b-9bfa-6ea77046c5ba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition 'Key measures' = calculated
+		mode: import
+		source = {0}
+

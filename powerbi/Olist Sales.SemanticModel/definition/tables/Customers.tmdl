@@ -1,0 +1,58 @@
+table Customers
+	lineageTag: 0c34eb3c-c8c7-5d37-a8d6-f78e855c8cac
+
+	column customer_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: cba2de42-6019-50e1-97bf-b471e619bd8e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_unique_id
+		dataType: string
+		isHidden
+		lineageTag: 180739c5-744d-5d24-b95a-d516efa32cbf
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: 3fd808c9-2f2d-52df-8e4c-31d2d3190372
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = User
+
+	column 'State code'
+		dataType: string
+		lineageTag: 2d98a129-6d55-56d8-8efb-6a5c872a9b46
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = User
+
+	column State
+		dataType: string
+		lineageTag: cc8a9e87-24ac-528c-bafc-4c71f561dc5a
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = User
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "dim_customer"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"customer_id", "customer_unique_id", "city", "state_code", "state_name"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+

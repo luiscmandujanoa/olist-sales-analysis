@@ -1,0 +1,41 @@
+table Sellers
+	lineageTag: e50d1496-0a3e-5705-bde0-0407fa067bfb
+
+	column seller_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 006078b0-ca75-5e02-a1fb-0c451ce45574
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller city'
+		dataType: string
+		lineageTag: 45356402-7a2a-557a-beb0-1c1828fd168f
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller state'
+		dataType: string
+		lineageTag: 5e5e06aa-d115-5124-8944-102aacc2b7cd
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = User
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "dim_seller"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"seller_id", "city", "state_code"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+

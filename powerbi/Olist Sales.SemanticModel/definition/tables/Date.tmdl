@@ -1,0 +1,75 @@
+table Date
+	lineageTag: 20134588-f146-55d0-9f8e-3dcf77cd758e
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: aa479bae-58b8-5b29-aadb-793da83bf16f
+		summarizeBy: none
+		sourceColumn: date_value
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: e1eade95-c0e7-5182-b714-42ca42ecae42
+		summarizeBy: none
+		sourceColumn: year_number
+
+		annotation SummarizationSetBy = User
+
+	column 'Month number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f15bbdc5-12ef-5257-8b44-8248a6a30cfc
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 0e967282-5d32-5a44-86b0-92e83a6ba471
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Year month'
+		dataType: string
+		lineageTag: bbd97834-c6fc-52d1-b6d6-5819df22fe11
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: 'Year month order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Year month order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ea4effc2-8920-5f37-8a02-250e4d344e2f
+		summarizeBy: none
+		sourceColumn: year_month_order
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    SourceTable = Source{[Schema = "dw", Item = "dim_date"]}[Data],
+				    Columns = Table.SelectColumns(SourceTable, {"date_value", "year_number", "month_number", "month_name", "year_month", "year_month_order"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
+
